@@ -1,18 +1,34 @@
+# Project name is part of the deployment contract: it produces the
+# `portainer_frontend` network and the `portainer_data` volume that the
+# running stack uses.
+name: portainer
+
 services:
 
   app:
-    image: portainer/portainer-ee:3.0.0
+    image: portainer/portainer-ee:latest
     restart: unless-stopped
+    command:
+      - "--sslcert"
+      - "/etc/letsencrypt/live/portainer.gigabit.link/fullchain.pem"
+      - "--sslkey"
+      - "/etc/letsencrypt/live/portainer.gigabit.link/privkey.pem"
+    ports:
+      # HTTPS UI/API (9443 inside)
+      - "443:9443"
+      # Edge agent tunnel server
+      - "8000:8000"
+      # Plain HTTP UI/API — see README before exposing this
+      - "9000:9000"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/letsencrypt:/etc/letsencrypt:ro
       - data:/data
     networks:
-      frontend:
-      vpn:
+      - frontend
 
 networks:
   frontend:
-  vpn:
 
 volumes:
   data:
